@@ -31,7 +31,7 @@ static constexpr const char *const MODES[MODES_SIZE] = {
 // SolaxPower Single Phase External Communication Protocol - X1 Series V1.8.pdf
 static const uint8_t ERRORS_SIZE = 32;
 static constexpr const char *const ERRORS[ERRORS_SIZE] = {
-    "TZ Protect Fault",                          // 0000 0000 0000 0000 0000 0000 0000 0001 (1)
+    "TZ Protect Fault (Over Current)",           // 0000 0000 0000 0000 0000 0000 0000 0001 (1)
     "Grid Lost Fault",                           // 0000 0000 0000 0000 0000 0000 0000 0010 (2)
     "Grid Voltage Fault",                        // 0000 0000 0000 0000 0000 0000 0000 0100 (3)
     "Grid Frequency Fault",                      // 0000 0000 0000 0000 0000 0000 0000 1000 (4)
