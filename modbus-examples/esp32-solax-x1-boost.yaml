@@ -69,10 +69,15 @@ modbus_controller:
     modbus_id: modbus0
     setup_priority: -10
     update_interval: 15s
+    # The inverter switches off at night. Poll less often until it responds again
+    offline_skip_updates: 3
+    on_offline:
+      - lambda: id(solax0_operation_mode).publish_state("Offline");
 
 text_sensor:
   - platform: modbus_controller
     modbus_controller_id: solax0
+    id: solax0_operation_mode
     name: "operation mode"
     address: 0x40f
     register_type: read
