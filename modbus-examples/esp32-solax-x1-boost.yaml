@@ -59,6 +59,8 @@ uart:
 modbus:
   - id: modbus0
     uart_id: uart_0
+    # The inverter needs at least 1 second between two requests
+    turnaround_time: 1000ms
 #    flow_control_pin: GPIO0
 
 modbus_controller:
