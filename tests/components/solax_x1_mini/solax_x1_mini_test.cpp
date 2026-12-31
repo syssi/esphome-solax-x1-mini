@@ -112,6 +112,21 @@ TEST(SolaxX1MiniStatusTest, FaultSensors) {
   EXPECT_NEAR(gfc_fault.state, 0.0f, 0.01f);
 }
 
+TEST(SolaxX1MiniStatusTest, ErrorBitsTzProtectFault) {
+  TestableSolaxX1Mini bms;
+  sensor::Sensor error_bits;
+  text_sensor::TextSensor errors;
+  bms.set_error_bits_sensor(&error_bits);
+  bms.set_errors_text_sensor(&errors);
+
+  auto frame = G2_STATUS_FRAME;
+  frame[46] = 0x09;  // Bit 0 and 3
+  bms.on_solax_modbus_data(FUNCTION_STATUS_REPORT, frame);
+
+  EXPECT_FLOAT_EQ(error_bits.state, 9.0f);
+  EXPECT_EQ(errors.state, "TZ Protect Fault (Over Current);Grid Frequency Fault");
+}
+
 TEST(SolaxX1MiniStatusTest, ErrorBitsClean) {
   TestableSolaxX1Mini bms;
   sensor::Sensor error_bits;
