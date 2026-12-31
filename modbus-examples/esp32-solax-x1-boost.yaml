@@ -9,6 +9,7 @@
 #
 # https://github.com/syssi/esphome-solax-x1-mini/issues/31
 # https://github.com/aiolos/ESPHome-config/blob/main/modbus-solax.yaml
+# https://github.com/benjaminvdb/esphome-solax-x1-g3
 
 substitutions:
   name: solax-x1
@@ -98,6 +99,39 @@ text_sensor:
         case 10: return std::string("Standby");
       }
       return std::string("Unknown");
+
+  # 32 bit fault bitmask: 0x427 = low word, 0x428 = high word
+  - platform: modbus_controller
+    modbus_controller_id: solax0
+    name: "faults"
+    address: 0x427
+    register_type: read
+    raw_encode: HEXBYTES
+    response_size: 4
+    entity_category: diagnostic
+    lambda: |-
+      static const char *const FAULTS[32] = {
+          "TzProtect", "MainsLost", "GridVolt", "GridFreq",
+          "PLLLost", "BusVolt", "ExportHardLimit", "Inv_OCP",
+          "Dci_OCP", "ResidualCurrent", "PvVolt", "Ac10Mins_Voltage",
+          "Isolation", "TemperatureOver", nullptr, "Earth",
+          "SpiComms", "SciComms", nullptr, "InputConfig",
+          "Eeprom", "Relay", "SampleConsistence", "ResidualCurrent_Device",
+          "GeneralHardLimit", nullptr, nullptr, nullptr,
+          nullptr, "DCI_Device", "Other_Device", nullptr,
+      };
+      uint32_t bitmask = ((uint32_t) modbus::helpers::word_from_hex_str(x, 2) << 16) | modbus::helpers::word_from_hex_str(x, 0);
+      if (bitmask == 0)
+        return std::string("None");
+      std::string faults;
+      for (uint8_t i = 0; i < 32; i++) {
+        if (!(bitmask & (1UL << i)))
+          continue;
+        if (!faults.empty())
+          faults += ", ";
+        faults += FAULTS[i] != nullptr ? std::string(FAULTS[i]) : "Bit " + std::to_string(i);
+      }
+      return faults;
 
 sensor:
   - platform: modbus_controller
