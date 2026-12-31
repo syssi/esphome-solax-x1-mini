@@ -21,6 +21,8 @@ esphome:
   name: ${name}
   friendly_name: ${name}
   comment: ${device_description}
+  # Required by `reuse_previous_range`
+  min_version: 2026.9.0
   project:
     name: "syssi.esphome-solax-x1-mini"
     version: 2.8.0
@@ -230,6 +232,9 @@ sensor:
     name: "grid frequency"
     address: 0x407
     register_type: read
+    # Read across the gap of unused registers to fetch all values with a single request. Please
+    # remove all `reuse_previous_range` lines if your inverter responds with a modbus exception
+    reuse_previous_range: true
     value_type: U_WORD
     unit_of_measurement: Hz
     device_class: frequency
@@ -243,6 +248,7 @@ sensor:
     name: "output current"
     address: 0x40A
     register_type: read
+    reuse_previous_range: true
     value_type: U_WORD
     unit_of_measurement: A
     device_class: current
@@ -256,6 +262,7 @@ sensor:
     name: "temperature"
     address: 0x40D
     register_type: read
+    reuse_previous_range: true
     value_type: U_WORD
     unit_of_measurement: "°C"
     device_class: temperature
@@ -279,6 +286,7 @@ sensor:
     name: "power dc1"
     address: 0x414
     register_type: read
+    reuse_previous_range: true
     value_type: U_WORD
     unit_of_measurement: W
     device_class: power
@@ -313,6 +321,7 @@ sensor:
     name: "energy total"
     address: 0x423
     register_type: read
+    reuse_previous_range: true
     value_type: U_DWORD_R
     unit_of_measurement: kWh
     device_class: energy
