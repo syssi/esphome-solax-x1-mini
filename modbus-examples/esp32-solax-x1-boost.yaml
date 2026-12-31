@@ -262,6 +262,12 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 1
     filters:
+      # The inverter may report 0 while it starts up. Home Assistant would treat this
+      # as a meter reset and count the total energy as production again
+      - lambda: |-
+          if (x == 0 || id(solax0_operation_mode).state != "Normal")
+            return {};
+          return x;
       - multiply: 0.1
 
   - platform: modbus_controller
