@@ -236,20 +236,17 @@ sensor:
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
-    on_value:
-      then:
-        component.update: solax0_total_dc_power
 
-  - platform: template
-    id: solax0_total_dc_power
+  - platform: combination
+    type: sum
     name: "total dc power"
-    update_interval: never
+    sources:
+      - source: solax0_power_dc1
+      - source: solax0_power_dc2
     unit_of_measurement: W
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
-    lambda: |-
-      return (id(solax0_power_dc1).state + id(solax0_power_dc2).state);
 
   - platform: modbus_controller
     modbus_controller_id: solax0
