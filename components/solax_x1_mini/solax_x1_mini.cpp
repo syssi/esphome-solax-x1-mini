@@ -38,7 +38,7 @@ static constexpr const char *const ERRORS[ERRORS_SIZE] = {
     "PLL Lost Fault",                            // 0000 0000 0000 0000 0000 0000 0001 0000 (5)
     "Bus Voltage Fault",                         // 0000 0000 0000 0000 0000 0000 0010 0000 (6)
     "Error (Bit 6)",                             // 0000 0000 0000 0000 0000 0000 0100 0000 (7)
-    "Oscillator Fault",                          // 0000 0000 0000 0000 0000 0000 1000 0000 (8)
+    "Inverter Over Current Protection Fault",    // 0000 0000 0000 0000 0000 0000 1000 0000 (8)
     "DCI Over Current Protection Fault",         // 0000 0000 0000 0000 0000 0001 0000 0000 (9)
     "Residual Current Fault",                    // 0000 0000 0000 0000 0000 0010 0000 0000 (10)
     "PV Voltage Fault",                          // 0000 0000 0000 0000 0000 0100 0000 0000 (11)
