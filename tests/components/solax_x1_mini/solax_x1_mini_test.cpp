@@ -125,6 +125,14 @@ TEST(SolaxX1MiniStatusTest, ErrorBitsClean) {
   EXPECT_EQ(errors.state, "");
 }
 
+TEST(SolaxX1MiniStatusTest, OverCurrentErrorBits) {
+  TestableSolaxX1Mini bms;
+
+  EXPECT_EQ(bms.error_bits_to_string_(1UL << 7), "Inverter Over Current Protection Fault");
+  EXPECT_EQ(bms.error_bits_to_string_((1UL << 7) | (1UL << 8)),
+            "Inverter Over Current Protection Fault;DCI Over Current Protection Fault");
+}
+
 // ── Null sensors do not crash ─────────────────────────────────────────────────
 
 TEST(SolaxX1MiniSafetyTest, NullSensorsDoNotCrash) {
