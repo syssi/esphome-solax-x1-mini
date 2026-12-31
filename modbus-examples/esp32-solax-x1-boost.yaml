@@ -9,6 +9,7 @@
 #
 # https://github.com/syssi/esphome-solax-x1-mini/issues/31
 # https://github.com/aiolos/ESPHome-config/blob/main/modbus-solax.yaml
+# https://github.com/benjaminvdb/esphome-solax-x1-g3
 
 substitutions:
   name: solax-x1
@@ -98,6 +99,65 @@ text_sensor:
         case 10: return std::string("Standby");
       }
       return std::string("Unknown");
+
+  # 32 bit fault bitmask: 0x427 = low word, 0x428 = high word
+  - platform: modbus_controller
+    modbus_controller_id: solax0
+    name: "faults"
+    address: 0x427
+    register_type: read
+    raw_encode: HEXBYTES
+    response_size: 4
+    entity_category: diagnostic
+    lambda: |-
+      static constexpr const char *const FAULTS[32] = {
+          "TZ Protect Fault (Over Current)",           // 0
+          "Grid Lost Fault",                           // 1
+          "Grid Voltage Fault",                        // 2
+          "Grid Frequency Fault",                      // 3
+          "PLL Lost Fault",                            // 4
+          "Bus Voltage Fault",                         // 5
+          "Export Hard Limit Fault",                   // 6
+          "Inverter Over Current Protection Fault",    // 7
+          "DCI Over Current Protection Fault",         // 8
+          "Residual Current Fault",                    // 9
+          "PV Voltage Fault",                          // 10
+          "AC voltage out of range since 10 minutes",  // 11
+          "Isolation Fault",                           // 12
+          "Over Temperature Fault",                    // 13
+          "Error (Bit 14)",                            // 14
+          "Earth Fault",                               // 15
+          "SPI Communication Fault",                   // 16
+          "SCI Communication Fault",                   // 17
+          "Error (Bit 18)",                            // 18
+          "Input Configuration Fault",                 // 19
+          "EEPROM Fault",                              // 20
+          "Relay Fault",                               // 21
+          "Sample Consistence Fault",                  // 22
+          "Residual Current Device Fault",             // 23
+          "General Hard Limit Fault",                  // 24
+          "Error (Bit 25)",                            // 25
+          "Error (Bit 26)",                            // 26
+          "Error (Bit 27)",                            // 27
+          "Error (Bit 28)",                            // 28
+          "DCI Device Fault",                          // 29
+          "Other Device Fault",                        // 30
+          "Error (Bit 31)",                            // 31
+      };
+      uint16_t low_word = modbus::helpers::word_from_hex_str(x, 0);
+      uint16_t high_word = modbus::helpers::word_from_hex_str(x, 2);
+      uint32_t bitmask = ((uint32_t) high_word << 16) | low_word;
+      if (bitmask == 0)
+        return std::string("None");
+      std::string faults;
+      for (uint8_t i = 0; i < 32; i++) {
+        if (bitmask & (1UL << i)) {
+          if (!faults.empty())
+            faults += ";";
+          faults += FAULTS[i];
+        }
+      }
+      return faults;
 
 sensor:
   - platform: modbus_controller
